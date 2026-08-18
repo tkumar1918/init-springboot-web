@@ -66,7 +66,7 @@ public class ProjectGeneratorCommand implements Runnable {
         }
     }
 
-    private String buildRequestBody() {
+    String buildRequestBody() {
         StringJoiner joiner = new StringJoiner("&")
                 .add("groupId=" + encode(projectOptions.groupId))
                 .add("artifactId=" + encode(projectOptions.artifactId))
@@ -82,7 +82,7 @@ public class ProjectGeneratorCommand implements Runnable {
         return joiner.toString();
     }
 
-    private String encode(String value) {
+    String encode(String value) {
         return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
     }
 }

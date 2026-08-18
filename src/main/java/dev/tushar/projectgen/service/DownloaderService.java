@@ -1,6 +1,7 @@
 package dev.tushar.projectgen.service;
 
 import dev.tushar.projectgen.exception.ProjectGenerationException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -12,16 +13,18 @@ import java.net.http.HttpResponse;
 @Service
 public class DownloaderService {
 
-    private static final String API_URL = "https://start.spring.io/starter.zip";
     private final HttpClient httpClient;
+    private final String apiUrl;
 
-    public DownloaderService(HttpClient httpClient) {
+    public DownloaderService(HttpClient httpClient,
+                              @Value("${spring.initializr.url:https://start.spring.io/starter.zip}") String apiUrl) {
         this.httpClient = httpClient;
+        this.apiUrl = apiUrl;
     }
 
     public byte[] downloadProjectZip(String requestBody) {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(API_URL))
+                .uri(URI.create(apiUrl))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                 .build();
