@@ -31,7 +31,8 @@ public class DownloaderService {
             if (response.statusCode() == 200) {
                 return response.body();
             }
-            throw new ProjectGenerationException("Failed to download project. Status: " + response.statusCode() + ", Body: " + new String(response.body()));
+            String body = response.body() == null ? "" : new String(response.body());
+            throw new ProjectGenerationException("Failed to download project. Status: " + response.statusCode() + ", Body: " + body);
         } catch (IOException | InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ProjectGenerationException("An error occurred during project download.", e);

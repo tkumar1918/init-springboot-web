@@ -4,6 +4,8 @@ import dev.tushar.projectgen.exception.ProjectGenerationException;
 import dev.tushar.projectgen.service.DownloaderService;
 import dev.tushar.projectgen.service.UnzipService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
@@ -23,6 +25,8 @@ import java.util.StringJoiner;
 @Component
 @RequiredArgsConstructor
 public class ProjectGeneratorCommand implements Runnable {
+
+    private static final Logger log = LoggerFactory.getLogger(ProjectGeneratorCommand.class);
 
     private final DownloaderService downloaderService;
     private final UnzipService unzipService;
@@ -49,15 +53,16 @@ public class ProjectGeneratorCommand implements Runnable {
             Path destDir = Paths.get(outputDir).resolve(projectOptions.artifactId);
             unzipService.inMemoryUnzip(zipContent, destDir);
 
-            // -- Add features
             if (featureOptions.enableJwt) {
-                System.out.println("Adding JWT feature...");
+                log.info("Adding JWT feature...");
                 // TODO: Call the new TemplateService
             }
 
-            System.out.println("Project created successfully at: " + destDir.toAbsolutePath());
+            log.info("Project created successfully at: {}", destDir.toAbsolutePath());
         } catch (ProjectGenerationException e) {
-            System.err.println("Error: " + e.getMessage());
+            log.error("Error: {}", e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Unexpected error during project generation", e);
         }
     }
 
@@ -78,6 +83,6 @@ public class ProjectGeneratorCommand implements Runnable {
     }
 
     private String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
     }
 }
